@@ -40,7 +40,7 @@ def run_scan(scan_id: str) -> None:
                 return
             with tempfile.TemporaryDirectory() as workdir:
                 output = Path(workdir) / "nuclei.jsonl"
-                command = [settings.nuclei_binary, "-u", scan.target_url, "-tags", "cve,exposure,misconfig,tech", "-json-export", str(output), "-silent"]
+                command = [settings.nuclei_binary, "-u", scan.target_url, "-tags", "cve,exposure,misconfig,tech", "-jsonl-export", str(output), "-silent"]
                 try:
                     subprocess.run(command, check=True, timeout=settings.nuclei_timeout_seconds, capture_output=True, text=True, shell=False)
                 except (OSError, subprocess.SubprocessError) as exc:
@@ -86,4 +86,5 @@ def run_scan(scan_id: str) -> None:
                 scan.status, scan.progress = "done", 100
                 db.commit()
     except Exception:
+        import traceback; traceback.print_exc()
         update_scan(scan_id, "failed", 100, "Unexpected scan worker failure")
